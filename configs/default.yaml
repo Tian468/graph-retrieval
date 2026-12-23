@@ -1,0 +1,48 @@
+datasets: [AIDS700nef, LINUX, IMDBMulti]
+methods: [WL-Subtree, Graph2Vec, GCC, GRALE, GraphMAE, IGK, IGK-Sum, WDK, WDK-Concat, mWDK, mWDK-Concat, IGIN, GREED]
+gcc_checkpoint: models/GCC/moco.pth
+grale_checkpoint: models/GRALE/last.ckpt
+grale_upstream: data/source-downloads/grale-upstream
+grale_inputs: data/grale-inputs
+seeds: [0, 1, 2]
+t: 100
+psi: 64
+h: 3
+threads: 4
+top_k: [1, 5, 10, 20]
+pooling: mean
+normalization: none
+ged: raw
+features: default
+graph2vec_dimensions: 128
+graph2vec_epochs: 100
+graphmae:
+  dimensions: 128
+  layers: 3
+  epochs: 50
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  mask_rate: 0.5
+  alpha: 2
+  dropout: 0.2
+greed:
+  hidden_dimensions: 64
+  dimensions: 64
+  layers: 3
+  epochs: 100
+  patience: 15
+  batch_size: 128
+  train_pairs_per_epoch: 4096
+  validation_pairs: 4096
+  validation_fraction: 0.2
+  learning_rate: 0.001
+  max_grad_norm: 0.1
+sweeps:
+  h: [1, 2, 3, 5, 10, 20]
+  psi: [2, 4, 8, 16, 32, 64, 128]
+  t: [25, 50, 100, 200]
+ged_search:
+  t: [100]
+  psi: [8, 16, 32, 64, 128]
+  h: [1, 2, 3, 5]

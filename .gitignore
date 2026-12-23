@@ -1,0 +1,17 @@
+.venv/
+.deps/
+.pyg/
+__pycache__/
+.pytest_cache/
+/data/
+/models/
+/results*/
+/runtime/
+*.zip
+*.tar.gz
+*.pt
+*.pth
+*.ckpt
+*.log
+.env
+.env.*
