@@ -1,22 +1,20 @@
 # 整图相似性检索
 
-在 11 个 TUDataset 数据集上比较 18 种整图表示方法，包括 IGK、WDK 系列和采用 SimGRACE 或 Triplet 训练的 GCN、GAT、GIN。
+在 11 个 [TUDataset](https://chrsmrrs.github.io/datasets/docs/datasets/) 数据集上比较 18 种方法。按整图向量的欧氏距离检索全库，以同类图为相关项，报告 mAP 和单图查询时间。
 
-以同类图为相关项，按欧氏距离检索全库。每个种子用 64% 的图拟合、16% 验证选参，再用 80% 重新拟合、20% 测试。报告 10 个种子的全库 mAP 和单图查询耗时。
+采用 5×5 嵌套分层交叉验证。内层按五折平均 mAP 选参，外层重新拟合并测试。五种 IGK 统一使用 Voronoi 划分。WL 和 Graph2Vec 对连续属性联合搜索 KMeans 的 K 和模型参数。
 
 ## 运行
 
-使用 Linux 和 Python 3.10。11 个原始数据包位于 `data/tu-label/`，来源为 [TUDataset](https://chrsmrrs.github.io/datasets/docs/datasets/)。
+Linux、Python 3.10。原始数据在 `data/tu-label/`，正式网格快照在 [configs/nested_cv.json](configs/nested_cv.json)，[划分文件](results-nested-cv/splits/)含各折图 ID 和检索顺序。
 
 ```bash
 python3 -m pip install -r requirements.txt
-bash scripts/start_tu11.sh audit
-bash scripts/start_tu11.sh smoke
-TU_GPUS=0 bash scripts/start_tu11.sh start
+bash scripts/start_nested.sh audit
+bash scripts/start_nested.sh smoke --smoke
+NESTED_CPU=8 NESTED_GPUS=0 bash scripts/start_nested.sh start
 ```
 
-重复执行最后一条命令可续跑。进度见 `results-tu11/progress.json`，各方法的 mAP、耗时和逐种子结果见 `results-tu11/summary/`。
+重复最后一条命令可续跑。多卡用 `NESTED_GPUS=0,1`，纯 CPU 用 `NESTED_GPUS=""`。进度见 `results-nested-cv/progress/status.json`，五折结果见 `results-nested-cv/summary/`。
 
-历史 GED 检索入口为 `scripts/run_ged_search.py`。
-
-新版 IGK 使用 Voronoi 划分，NeighSum 按中心与邻居表示之和更新。运行 `bash scripts/start_igk_v2.sh`。新版 IGK 指标见 `results-igk-v2/summary/`，各方法共用的划分见 `results-tu11/splits/`。汇总文件记录上传时已完成的任务。
+历史随机划分实验入口为 `scripts/start_tu11.sh` 和 `scripts/start_igk_v2.sh`，GED 实验入口为 `scripts/run_ged_search.py`。
